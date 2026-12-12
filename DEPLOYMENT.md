@@ -13,9 +13,11 @@ Project ref: `aphapexeacsoshivpbxr`. Nothing here has been executed against prod
 
 ## 1. Production database (needs owner authorization)
 Do these in order. Stop if any step fails.
-1. **Backup** (required). Preferred: Supabase dashboard → Database → Backups (download/confirm a recent one). Or from a local terminal, with the DB connection string from Dashboard → Connect, kept in your terminal only (never in Git or chat):
-   `npx supabase db dump --db-url "<connection-string>" -f ../backups/schema.sql` and again with `--data-only -f ../backups/data.sql`.
-   Check the files are non-empty and contain your `attendance` rows.
+1. **Backup** (required; works on the free plan). No PostgreSQL install is needed: `scripts/backup-production.sh` runs `pg_dump`/`pg_restore` from a Docker image, and it only reads from production.
+   - Supabase dashboard → **Connect** → *Session pooler* connection string (IPv4-friendly). Replace `[YOUR-PASSWORD]` with the database password (reset it under Settings → Database if unknown; this does not affect the API keys).
+   - Save that single line in a text file **outside the repo**: `..ackupsprod-db-url.txt`. Never paste it into chat or commit it.
+   - Run `bash scripts/backup-production.sh` (Docker running; `npx supabase start` for the restore test). It checks the connection, lists the remote migration history and row counts, writes `../backups/uomsa-production-backup.dump`, verifies it with `pg_restore --list`, restores it into a scratch local database and compares row counts.
+   - Delete `prod-db-url.txt` afterwards. Expect about 3 harmless restore warnings (Supabase-managed `vault` secrets and a restricted role setting).
 2. **Check remote history:** `npx supabase migration list --remote` must show `20261110020536` on both sides and `20261212000000` local-only.
 3. **Dry run:** `npx supabase db push --dry-run` must list only `20261212000000_protect_attendance_history.sql`.
 4. **Apply:** `npx supabase db push`.
