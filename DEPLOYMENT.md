@@ -1,17 +1,17 @@
 # Deployment
 
-Project ref: `aphapexeacsoshivpbxr`. Nothing here has been executed against production yet.
+Project ref: `aphapexeacsoshivpbxr`. Production database migration applied 2026-12-12 (see section 0). Frontend is not deployed yet.
 
 ## 0. Status
 - `20261110020536_remote_schema.sql`: pulled from production and recorded as applied there (could not be re-verified: the CLI's remote connection currently times out with `Failed to create login role`).
-- `20261212000000_protect_attendance_history.sql`: **local only, pending**. Row-safe (no data changes). It:
+- `20261212000000_protect_attendance_history.sql`: **applied to production on 2026-12-12** after a verified backup (`backups/uomsa-production-backup.dump`) and a dry run that listed only this migration. Verified afterwards: remote history lists both migrations, FK is `RESTRICT`, admin functions are `SECURITY DEFINER` with empty `search_path` and not executable by `anon`, `authenticated` has no `DELETE` on `sessions`/`attendance`. Row-safe (no data changes). It:
   - changes `attendance.session_id` FK from `ON DELETE CASCADE` to `RESTRICT`;
   - drops the admin DELETE policies and revokes `DELETE` on `sessions`/`attendance` from `authenticated`;
   - adds `delete_session` / `delete_jumua_date` (admin only; refuse open sessions and sessions with attendance);
   - redefines `update_session_schedule` (rejects past sessions; freezes sessions with attendance);
   - redefines `save_jumua_schedule` (freezes sessions with attendance; atomic).
 
-## 1. Production database (needs owner authorization)
+## 1. Production database (DONE for 20261212000000; kept as the procedure for future migrations)
 Do these in order. Stop if any step fails.
 1. **Backup** (required; works on the free plan). No PostgreSQL install is needed: `scripts/backup-production.sh` runs `pg_dump`/`pg_restore` from a Docker image, and it only reads from production.
    - Supabase dashboard → **Connect** → *Session pooler* connection string (IPv4-friendly). Replace `[YOUR-PASSWORD]` with the database password (reset it under Settings → Database if unknown; this does not affect the API keys).
@@ -49,8 +49,8 @@ The migration must be applied **before or together with** the frontend deploy, b
 
 ## 6. Launch checklist
 - [x] Verified backup exists (2026-12-12; see DEPLOYMENT.md step 1)
-- [ ] Remote migration list checked, dry run shows only the one migration
-- [ ] `db push` applied and verified (owner approval)
+- [x] Remote migration list checked; dry run showed only the one migration
+- [x] `db push` applied and verified
 - [ ] Supabase Auth Site URL / Redirect URLs set, public sign-ups disabled
 - [ ] Admin user created and in `admin_users`
 - [ ] Vercel env vars set, deployed, `/` and `/admin/login` load, refresh on `/admin/dashboard` works
