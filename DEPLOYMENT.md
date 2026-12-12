@@ -48,7 +48,7 @@ The migration must be applied **before or together with** the frontend deploy, b
 - Restore: load the dump into a fresh/local database with `psql` and verify before touching production.
 
 ## 6. Launch checklist
-- [ ] Verified backup exists (step 1.1)
+- [x] Verified backup exists (2026-12-12; see DEPLOYMENT.md step 1)
 - [ ] Remote migration list checked, dry run shows only the one migration
 - [ ] `db push` applied and verified (owner approval)
 - [ ] Supabase Auth Site URL / Redirect URLs set, public sign-ups disabled

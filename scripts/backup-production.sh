@@ -15,6 +15,8 @@ LOCAL_DB="supabase_db_uomsa-jumua-attendance"
 
 [ -s "$URL_FILE" ] || { echo "Missing $URL_FILE (put the connection string in it)."; exit 1; }
 url="$(tr -d '\r\n ' < "$URL_FILE")"
+# Percent-encode special characters in the password (e.g. $ % @ #) without printing anything.
+url="$(URL_RAW="$url" node "$(dirname "$0")/encode-db-url.mjs")"
 case "$url" in postgres://*|postgresql://*) ;; *) echo "URL file must contain a postgresql:// connection string."; exit 1;; esac
 
 outdir="$(dirname "$BACKUP_OUT")"; mkdir -p "$outdir"
