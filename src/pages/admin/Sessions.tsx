@@ -157,6 +157,24 @@ const canOpenSession = (
   )
 }
 
+const getErrorMessage = (error: unknown, fallback: string) => {
+  if (error instanceof Error && error.message) return error.message
+
+  if (typeof error === 'object' && error !== null) {
+    const details = error as {
+      message?: unknown
+      details?: unknown
+      hint?: unknown
+    }
+
+    for (const value of [details.message, details.details, details.hint]) {
+      if (typeof value === 'string' && value) return value
+    }
+  }
+
+  return fallback
+}
+
 const initialSessions: SessionForm[] = [
   { session_number: 1, start_time: '12:00', end_time: '13:00' },
   { session_number: 2, start_time: '13:15', end_time: '14:15' },
@@ -182,12 +200,15 @@ function Sessions() {
   const [error, setError] = useState('')
 
   // Keep the current time updated so buttons unlock at the correct time
-  const [currentTime, setCurrentTime] = useState(Date.now())
+  const [currentTime, setCurrentTime] = useState(0)
 
   useEffect(() => {
-    const interval = window.setInterval(() => {
+    const updateCurrentTime = () => {
       setCurrentTime(Date.now())
-    }, 15000)
+    }
+
+    updateCurrentTime()
+    const interval = window.setInterval(updateCurrentTime, 15000)
 
     return () => window.clearInterval(interval)
   }, [])
@@ -263,10 +284,10 @@ function Sessions() {
     }
   }
 
-  // Delete one session; PostgreSQL ON DELETE CASCADE removes its attendance records atomically
+  // Delete one session via guarded RPC (refuses if it has attendance records)
   const deleteSession = async (session: SessionRecord) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete Jumu'a Session ${session.session_number} on ${formatDate(session.session_date)}? All attendance records associated with this session will also be deleted automatically.`
+      `Are you sure you want to delete Jumu'a Session ${session.session_number} on ${formatDate(session.session_date)}? Sessions that already have attendance records cannot be deleted.`
     )
 
     if (!confirmed) return
@@ -276,10 +297,9 @@ function Sessions() {
     setMessage('')
 
     try {
-      const { error } = await supabase
-        .from('sessions')
-        .delete()
-        .eq('id', session.id)
+      const { error } = await supabase.rpc('delete_session', {
+        p_session_id: session.id,
+      })
 
       if (error) throw error
 
@@ -292,27 +312,21 @@ function Sessions() {
       setMessage(
         `Jumu'a Session ${session.session_number} deleted successfully.`
       )
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Delete session error:', err)
-
-      setError(
-        err?.message ||
-        err?.details ||
-        err?.hint ||
-        'Unable to delete session.'
-      )
+      setError(getErrorMessage(err, 'Unable to delete session.'))
     } finally {
       setDeleting(false)
     }
   }
 
-  // Delete all sessions for one Jumu'a date; PostgreSQL cascades attendance deletion
+  // Delete all sessions for one Jumu'a date via guarded RPC
   const deleteEntireJumua = async (
     date: string,
     dateSessions: SessionRecord[]
   ) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete the entire Jumu'a schedule for ${formatDate(date)}? This will delete all ${dateSessions.length} configured session(s) and ALL associated attendance records automatically. This action cannot be undone.`
+      `Are you sure you want to delete the entire Jumu'a schedule for ${formatDate(date)}? This will delete all ${dateSessions.length} configured session(s) This cannot be undone. A Jumu'a that already has attendance records cannot be deleted.`
     )
 
     if (!confirmed) return
@@ -322,10 +336,9 @@ function Sessions() {
     setMessage('')
 
     try {
-      const { error } = await supabase
-        .from('sessions')
-        .delete()
-        .eq('session_date', date)
+      const { error } = await supabase.rpc('delete_jumua_date', {
+        p_session_date: date,
+      })
 
       if (error) throw error
 
@@ -338,13 +351,11 @@ function Sessions() {
       setMessage(
         `The entire Jumu'a schedule for ${formatDate(date)} was deleted successfully.`
       )
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Delete entire Jumu’a error:', err)
 
       setError(
-        err?.message ||
-        err?.details ||
-        err?.hint ||
+        getErrorMessage(err, '') ||
         'Unable to delete the Jumu’a schedule.'
       )
     } finally {

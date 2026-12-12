@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { registerAttendance } from '../lib/attendance'
+import { registerAttendance, RegistrationError } from '../lib/attendance'
 
 function Attendance() {
   const [loading, setLoading] = useState(false)
@@ -30,17 +30,20 @@ function Attendance() {
         )
         setResultType('success')
       }
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : ''
+    } catch (err) {
+      const kind = err instanceof RegistrationError ? err.kind : 'unknown'
 
-      if (errorMessage.includes('No active Jumu')) {
+      if (kind === 'no-session') {
         setMessage(
           'There is currently no active registration. Please try again during one of the Jumu’a sessions.'
         )
+      } else if (kind === 'network') {
+        setMessage(
+          'No connection. Your attendance was NOT recorded. Please check your internet connection and tap the button again.'
+        )
       } else {
         setMessage(
-          'Unable to record your attendance. Please try again or contact a UOMSA administrator.'
+          'Unable to record your attendance. Please try again or contact a UOMSA volunteer.'
         )
       }
 
@@ -109,7 +112,7 @@ function Attendance() {
                 ? 'Attendance confirmed!'
                 : resultType === 'already'
                   ? 'Already registered'
-                  : 'Registration unavailable'}
+                  : 'Not recorded'}
             </p>
 
             {message}

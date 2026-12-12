@@ -262,6 +262,13 @@ function Dashboard() {
           >
             ▤ Attendance History
           </Link>
+
+          <Link
+            to="/admin/qr"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-slate-50"
+          >
+            ▣ QR Code
+          </Link>
         </nav>
 
         <div className="p-4 border-t border-slate-100">
