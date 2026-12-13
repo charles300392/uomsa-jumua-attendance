@@ -180,11 +180,8 @@ function Administrators() {
     return (
       <AdminLayout eyebrow="Team" title="Administrators" description="Invite and manage the people who run Jumu'a attendance.">
         <div role="status" className="max-w-xl rounded-lg border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
-          <p className="font-semibold">Administrator management is not available yet.</p>
-          <p className="mt-2">
-            The database update that adds roles and invitations has not been applied. Everything else in the portal
-            keeps working. See DEPLOYMENT.md for the steps.
-          </p>
+          <p className="font-semibold">Administrator management is not available right now.</p>
+          <p className="mt-2">Everything else in the portal keeps working.</p>
         </div>
       </AdminLayout>
     )

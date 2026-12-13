@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { ROLE_LABEL } from '../../lib/auth'
 import { useAdmin } from './adminContext'
 
-const NAV = [
+const ALL_NAV = [
   { to: '/admin/dashboard', label: 'Overview' },
   { to: '/admin/sessions', label: 'Sessions' },
   { to: '/admin/attendance-history', label: 'Attendance' },
@@ -37,6 +37,8 @@ interface Props {
 export default function AdminLayout({ eyebrow = 'Administration', title, description, actions, children }: Props) {
   const navigate = useNavigate()
   const admin = useAdmin()
+  // Only show Administrators when role management exists on the database.
+  const NAV = ALL_NAV.filter((item) => item.to !== '/admin/administrators' || admin.rolesAvailable)
 
   const signOut = async () => {
     await supabase.auth.signOut()

@@ -58,7 +58,7 @@ describe('Administrators page', () => {
         <Administrators />
       </AsAdmin>
     )
-    expect(screen.getByText(/not available yet/i)).toBeInTheDocument()
+    expect(screen.getByText(/not available right now/i)).toBeInTheDocument()
     expect(rpc).not.toHaveBeenCalled()
   })
 
