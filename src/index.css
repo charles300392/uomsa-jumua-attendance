@@ -2,28 +2,28 @@
 
 /*
  * UOMSA design tokens. Change colours/typography here only.
- * NOTE: burgundy values are an approximation of the UOMSA brand (deep burgundy + warm off-white);
- * replace the --color-brand-* scale with the exact hex values from the official brand if available.
+ * Palette: uOttawa garnet (#8F001A) as brand-700; the rest of the scale is derived from it.
+ * Swap the --color-brand-* values here to retheme the whole app.
  */
 @theme {
-  --color-brand-50: #fbf4f5;
-  --color-brand-100: #f4e3e6;
-  --color-brand-200: #e8c5cb;
-  --color-brand-300: #d79ba5;
-  --color-brand-400: #c0697a;
-  --color-brand-500: #a64359;
-  --color-brand-600: #8c2c43;
-  --color-brand-700: #741f35;
-  --color-brand-800: #5f182b;
-  --color-brand-900: #4a1322;
+  --color-brand-50: #fcf3f4;
+  --color-brand-100: #f7e1e4;
+  --color-brand-200: #eec1c8;
+  --color-brand-300: #e096a2;
+  --color-brand-400: #cb5f72;
+  --color-brand-500: #b0324a;
+  --color-brand-600: #a3112d;
+  --color-brand-700: #8f001a;
+  --color-brand-800: #6f0014;
+  --color-brand-900: #4f000e;
   --color-cream: #faf6f1;
-  --color-ink: #2a1a1f;
+  --color-ink: #2a1418;
 
   --font-display: Georgia, "Times New Roman", serif;
   --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgb(74 19 34 / 0.05), 0 8px 24px -8px rgb(74 19 34 / 0.12);
+  --shadow-card: 0 1px 2px rgb(79 0 14 / 0.05), 0 8px 24px -8px rgb(79 0 14 / 0.12);
 }
 
 * {
@@ -46,7 +46,7 @@ h1, h2, .font-display {
 /* Subtle eight-point-star lattice, used on page backgrounds and headers. */
 .islamic-pattern {
   background-color: var(--color-cream);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23741f35' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M36 6l7.5 12.5L58 14l-4.5 14.5L66 36l-12.5 7.5L58 58l-14.5-4.5L36 66l-7.5-12.5L14 58l4.5-14.5L6 36l12.5-7.5L14 14l14.5 4.5z'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%238f001a' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M36 6l7.5 12.5L58 14l-4.5 14.5L66 36l-12.5 7.5L58 58l-14.5-4.5L36 66l-7.5-12.5L14 58l4.5-14.5L6 36l12.5-7.5L14 14l14.5 4.5z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .islamic-pattern-dark {
