@@ -190,14 +190,14 @@ function AttendanceHistory() {
   )
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-cream flex">
 
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col">
 
         <div className="p-6 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700 text-xl">
+            <div className="h-11 w-11 rounded-xl bg-brand-50 flex items-center justify-center text-brand-700 text-xl">
               ☪
             </div>
 
@@ -211,21 +211,21 @@ function AttendanceHistory() {
         <nav className="flex-1 p-4 space-y-2">
           <Link
             to="/admin/dashboard"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-slate-50"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
           >
             ▦ Dashboard
           </Link>
 
           <Link
             to="/admin/sessions"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-slate-50"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
           >
             ◷ Sessions
           </Link>
 
           <Link
             to="/admin/attendance-history"
-            className="flex items-center gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-emerald-800 font-semibold"
+            className="flex items-center gap-3 rounded-xl bg-brand-50 px-4 py-3 text-brand-800 font-semibold"
           >
             ▤ Attendance History
           </Link>
@@ -261,12 +261,12 @@ function AttendanceHistory() {
                 {adminEmail}
               </p>
 
-              <p className="text-xs text-emerald-700">
+              <p className="text-xs text-brand-700">
                 Authorized administrator
               </p>
             </div>
 
-            <div className="h-10 w-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-800 font-bold">
+            <div className="h-10 w-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-800 font-bold">
               {adminEmail.charAt(0).toUpperCase() || 'A'}
             </div>
 
@@ -344,7 +344,7 @@ function AttendanceHistory() {
                   setEndDate('')
                   setSessionFilter('all')
                 }}
-                className="text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                className="text-sm font-semibold text-brand-700 hover:text-brand-800"
               >
                 Clear filters
               </button>
@@ -362,7 +362,7 @@ function AttendanceHistory() {
                   value={startDate}
                   max={endDate || undefined}
                   onChange={(event) => setStartDate(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
 
@@ -376,7 +376,7 @@ function AttendanceHistory() {
                   value={endDate}
                   min={startDate || undefined}
                   onChange={(event) => setEndDate(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
 
@@ -388,7 +388,7 @@ function AttendanceHistory() {
                 <select
                   value={sessionFilter}
                   onChange={(event) => setSessionFilter(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                 >
                   <option value="all">All sessions</option>
                   <option value="1">Session 1</option>
@@ -417,7 +417,7 @@ function AttendanceHistory() {
               <button
                 onClick={exportCSV}
                 disabled={loading || filteredSessions.length === 0}
-                className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                className="rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
               >
                 ↓ Export CSV
               </button>
@@ -441,7 +441,7 @@ function AttendanceHistory() {
                 </div>
               ) : (
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 text-slate-500">
+                  <thead className="bg-cream text-slate-500">
                     <tr>
                       <th className="px-6 py-4 font-semibold">Date</th>
                       <th className="px-6 py-4 font-semibold">Session</th>
@@ -457,7 +457,7 @@ function AttendanceHistory() {
                         (session.attendance_count / highestAttendance) * 100
 
                       return (
-                        <tr key={session.id} className="hover:bg-slate-50">
+                        <tr key={session.id} className="hover:bg-cream">
                           <td className="px-6 py-4 font-medium text-slate-800 whitespace-nowrap">
                             {formatJumuaDate(session.session_date)}
                           </td>
@@ -478,7 +478,7 @@ function AttendanceHistory() {
 
                               <div className="h-2 flex-1 rounded-full bg-slate-100 overflow-hidden">
                                 <div
-                                  className="h-full rounded-full bg-emerald-600"
+                                  className="h-full rounded-full bg-brand-600"
                                   style={{ width: `${percentage}%` }}
                                 />
                               </div>
@@ -489,7 +489,7 @@ function AttendanceHistory() {
                             <span className={`rounded-full px-3 py-1 text-xs font-medium ${
                               session.status === 'closed'
                                 ? 'bg-slate-100 text-slate-600'
-                                : 'bg-emerald-50 text-emerald-700'
+                                : 'bg-brand-50 text-brand-700'
                             }`}>
                               {session.status === 'closed'
                                 ? 'Closed'

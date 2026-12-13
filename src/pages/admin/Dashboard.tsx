@@ -223,14 +223,14 @@ function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-cream flex">
 
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col">
 
         <div className="p-6 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700 text-xl">
+            <div className="h-11 w-11 rounded-xl bg-brand-50 flex items-center justify-center text-brand-700 text-xl">
               ☪
             </div>
 
@@ -244,28 +244,28 @@ function Dashboard() {
         <nav className="flex-1 p-4 space-y-2">
           <Link
             to="/admin/dashboard"
-            className="flex items-center gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-emerald-800 font-semibold"
+            className="flex items-center gap-3 rounded-xl bg-brand-50 px-4 py-3 text-brand-800 font-semibold"
           >
             ▦ Dashboard
           </Link>
 
           <Link
             to="/admin/sessions"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-slate-50"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
           >
             ◷ Sessions
           </Link>
 
           <Link
             to="/admin/attendance-history"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-slate-50"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
           >
             ▤ Attendance History
           </Link>
 
           <Link
             to="/admin/qr"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-slate-50"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
           >
             ▣ QR Code
           </Link>
@@ -303,12 +303,12 @@ function Dashboard() {
                 {adminEmail}
               </p>
 
-              <p className="text-xs text-emerald-700">
+              <p className="text-xs text-brand-700">
                 Authorized administrator
               </p>
             </div>
 
-            <div className="h-10 w-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-800 font-bold">
+            <div className="h-10 w-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-800 font-bold">
               {adminEmail.charAt(0).toUpperCase() || 'A'}
             </div>
 
@@ -342,7 +342,7 @@ function Dashboard() {
           )}
 
           {/* Current Jumu'a Session */}
-          <section className="mb-8 rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+          <section className="mb-8 rounded-2xl border border-brand-200 bg-white p-6 shadow-sm">
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-lg font-bold text-slate-900">
@@ -350,8 +350,8 @@ function Dashboard() {
               </h3>
 
               {currentSession && (
-                <span className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                  <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                <span className="flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+                  <span className="h-2 w-2 rounded-full bg-brand-600" />
                   LIVE
                 </span>
               )}
@@ -437,7 +437,7 @@ function Dashboard() {
                 </p>
 
                 {latestDate && (
-                  <p className="text-xs text-emerald-700 mt-1">
+                  <p className="text-xs text-brand-700 mt-1">
                     Latest configured Jumu'a
                   </p>
                 )}
@@ -445,7 +445,7 @@ function Dashboard() {
 
               <Link
                 to="/admin/sessions"
-                className="text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                className="text-sm font-semibold text-brand-700 hover:text-brand-800"
               >
                 Manage Sessions →
               </Link>
@@ -468,7 +468,7 @@ function Dashboard() {
 
                   <Link
                     to="/admin/sessions"
-                    className="inline-block mt-5 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white"
+                    className="inline-block mt-5 rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white"
                   >
                     Configure sessions
                   </Link>
@@ -503,7 +503,7 @@ function Dashboard() {
                             <span
                               className={`text-xs font-medium ${
                                 isCurrent
-                                  ? 'text-emerald-700'
+                                  ? 'text-brand-700'
                                   : 'text-slate-500'
                               }`}
                             >
@@ -520,7 +520,7 @@ function Dashboard() {
                           <div
                             className={`h-full rounded-full transition-all ${
                               isCurrent
-                                ? 'bg-emerald-600'
+                                ? 'bg-brand-600'
                                 : 'bg-slate-300'
                             }`}
                             style={{ width: `${percentage}%` }}

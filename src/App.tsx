@@ -8,6 +8,7 @@ import {
 
 import Attendance from './pages/Attendance'
 import AdminRoute from './components/admin/AdminRoute'
+import AuthLinkGate from './components/AuthLinkGate'
 
 // Admin pages are only needed by administrators; keep them out of the public bundle.
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'))
@@ -15,6 +16,8 @@ const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
 const Sessions = lazy(() => import('./pages/admin/Sessions'))
 const AttendanceHistory = lazy(() => import('./pages/admin/AttendanceHistory'))
 const QrCode = lazy(() => import('./pages/admin/QrCode'))
+const AuthCallback = lazy(() => import('./pages/auth/AuthCallback'))
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'))
 
 function App() {
   return (
@@ -27,9 +30,12 @@ function App() {
         }
       >
         <Routes>
-          <Route path="/" element={<Attendance />} />
+          {/* A link from an auth email that lands on "/" (Site URL fallback) is forwarded, not dropped. */}
+          <Route path="/" element={<AuthLinkGate><Attendance /></AuthLinkGate>} />
 
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/admin/reset-password" element={<ResetPassword />} />
 
           <Route element={<AdminRoute />}>
             <Route path="/admin/dashboard" element={<Dashboard />} />
@@ -38,7 +44,7 @@ function App() {
             <Route path="/admin/qr" element={<QrCode />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<AuthLinkGate><Navigate to="/" replace /></AuthLinkGate>} />
         </Routes>
       </Suspense>
     </BrowserRouter>

@@ -4,7 +4,7 @@ All database tests run against the **local** Supabase stack (`npx supabase start
 
 | Layer | Command | Real DB? |
 |---|---|---|
-| Frontend unit/component (Vitest, Supabase client mocked) | `npm test` | No |
+| Frontend unit/component (Vitest, Supabase client mocked) | `npm test` | 7 files, 41/41 tests passed |
 | Database rules, grants, RLS, RPCs (pgTAP) | `npm run test:db` | Yes (local) |
 | Parallel registration (60 concurrent API calls) | `npm run test:db:concurrency` | Yes (local) |
 | Lint / build | `npm run lint` / `npm run build` | — |
@@ -28,7 +28,13 @@ Through the local REST API: 60 parallel calls with one token give exactly one ne
 
 Frontend tests include: successful registration, duplicate registration, no active session, network failure (never shows success), blocked localStorage, double-tap prevention, admin login/role checks, protected routing, overlap validation, deletion confirmation and RPC refusal display, QR page and temporary-URL warning.
 
+## Auth flows (verified 2026-12-12)
+- Unit/component tests (mocked Supabase): magic-link and recovery requests send explicit `/auth/callback` and `/admin/reset-password` redirects; `shouldCreateUser: false`; 60 s resend cooldown; rate-limit message; callback handling of expired links, missing sessions, PKCE code failures, network errors, non-admin sign-out, recovery forwarding; links landing on `/` are forwarded; reset-page validation and `updateUser`; Admin Portal link navigation.
+- Real local Supabase (Mailpit inbox, no production email): the magic-link email redirects to `/auth/callback#...type=magiclink`; the recovery email redirects to `/admin/reset-password#...type=recovery`; reusing a link returns `error_code=otp_expired`; `create_user:false` for an unknown address returns 422 and creates no account. Local-only auth config is in `supabase/config.toml`.
+
 ## Not tested (no real devices or production access)
+- The browser could not load the local dev server during this round, so the redesign was **not** viewed in a real browser or on a phone, and responsive layouts are unverified visually. The callback/reset pages were verified in jsdom plus the real redirect checks above.
+- No production emails were sent.
 - No real phone, camera-scan or browser end-to-end run has been performed.
 - Nothing has been run against production or a deployed URL; the production migration is unapplied.
 

@@ -113,7 +113,7 @@ describe('admin authentication and route protection', () => {
     fireEvent.change(screen.getByPlaceholderText('Enter your password'), { target: { value: 'wrong-password' } })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid login credentials')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect email or password')
     expect(rpc).not.toHaveBeenCalled()
     expect(signOut).not.toHaveBeenCalled()
   })

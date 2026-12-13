@@ -618,7 +618,7 @@ function Sessions() {
 
   const getStatusStyle = (status: string) => {
     if (status === 'open') {
-      return 'bg-emerald-50 text-emerald-700'
+      return 'bg-brand-50 text-brand-700'
     }
 
     if (status === 'closed') {
@@ -629,7 +629,7 @@ function Sessions() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-cream">
 
       {/* Header */}
       <header className="bg-white border-b border-slate-200 px-6 py-5">
@@ -641,7 +641,7 @@ function Sessions() {
 
           <Link
             to="/admin/dashboard"
-            className="text-sm font-medium text-emerald-700 hover:text-emerald-900"
+            className="text-sm font-medium text-brand-700 hover:text-brand-900"
           >
             ← Dashboard
           </Link>
@@ -672,7 +672,7 @@ function Sessions() {
         {message && (
           <div
             role="status"
-            className="mb-5 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800"
+            className="mb-5 rounded-xl bg-brand-50 p-4 text-sm text-brand-800"
           >
             {message}
           </div>
@@ -691,7 +691,7 @@ function Sessions() {
               }}
               className={`whitespace-nowrap pb-4 text-sm font-semibold border-b-2 transition ${
                 activeTab === 'edit'
-                  ? 'border-emerald-600 text-emerald-700'
+                  ? 'border-brand-600 text-brand-700'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -707,7 +707,7 @@ function Sessions() {
               }}
               className={`whitespace-nowrap pb-4 text-sm font-semibold border-b-2 transition ${
                 activeTab === 'create'
-                  ? 'border-emerald-600 text-emerald-700'
+                  ? 'border-brand-600 text-brand-700'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -732,7 +732,7 @@ function Sessions() {
                   </p>
                 </div>
 
-                <span className="rounded-full bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">
+                <span className="rounded-full bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-700">
                   {upcomingSessions.length} sessions
                 </span>
               </div>
@@ -753,7 +753,7 @@ function Sessions() {
                       key={date}
                       className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"
                     >
-                      <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
+                      <div className="px-6 py-4 bg-cream border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
                         <div>
                           <h4 className="font-bold text-slate-900">
                             {formatDate(date)}
@@ -769,7 +769,7 @@ function Sessions() {
                               setSelectedDate(date)
                               setActiveTab('create')
                             }}
-                            className="text-sm font-semibold text-emerald-700 hover:text-emerald-900"
+                            className="text-sm font-semibold text-brand-700 hover:text-brand-900"
                           >
                             View schedule ↓
                           </button>
@@ -812,7 +812,7 @@ function Sessions() {
                                   <span
                                     className={`rounded-full px-3 py-1 text-xs font-medium ${
                                       session.registration_open
-                                        ? 'bg-emerald-50 text-emerald-700'
+                                        ? 'bg-brand-50 text-brand-700'
                                         : 'bg-slate-100 text-slate-600'
                                     }`}
                                   >
@@ -831,7 +831,7 @@ function Sessions() {
                                     className={`rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50 ${
                                       session.registration_open
                                         ? 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
-                                        : 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                        : 'border border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100'
                                     }`}
                                   >
                                     {updatingRegistrationId === session.id
@@ -853,7 +853,7 @@ function Sessions() {
                                 <button
                                   onClick={() => openEditor(session)}
                                   disabled={deleting}
-                                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-cream disabled:opacity-50"
                                 >
                                   Edit session
                                 </button>
@@ -878,7 +878,7 @@ function Sessions() {
 
             {/* Individual editor */}
             {editingSession && (
-              <section className="mb-10 bg-white border-2 border-emerald-200 rounded-2xl p-6 shadow-sm">
+              <section className="mb-10 bg-white border-2 border-brand-200 rounded-2xl p-6 shadow-sm">
 
                 <div className="flex justify-between items-center mb-6">
                   <div>
@@ -965,7 +965,7 @@ function Sessions() {
                   <button
                     onClick={saveEditedSession}
                     disabled={saving}
-                    className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                    className="rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
                   >
                     {saving ? 'Saving...' : 'Save changes'}
                   </button>
@@ -1063,7 +1063,7 @@ function Sessions() {
               <button
                 onClick={saveSchedule}
                 disabled={loading || saving}
-                className="w-full sm:w-auto rounded-xl bg-emerald-700 px-7 py-4 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                className="w-full sm:w-auto rounded-xl bg-brand-700 px-7 py-4 font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
               >
                 {loading
                   ? 'Loading...'

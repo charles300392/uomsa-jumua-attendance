@@ -35,9 +35,9 @@ function QrCodePage() {
   const temporary = isTemporaryUrl(url)
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8">
+    <main className="min-h-screen bg-cream px-4 py-8">
       <div className="mx-auto max-w-xl">
-        <Link to="/admin/dashboard" className="text-sm text-emerald-700 print:hidden">
+        <Link to="/admin/dashboard" className="text-sm text-brand-700 print:hidden">
           ← Back to dashboard
         </Link>
 
@@ -82,7 +82,7 @@ function QrCodePage() {
             <button
               onClick={() => window.print()}
               disabled={!svg}
-              className="mt-4 w-full rounded-xl bg-emerald-700 px-6 py-3 font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+              className="mt-4 w-full rounded-xl bg-brand-700 px-6 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
             >
               Print
             </button>

@@ -24,11 +24,24 @@ Do these in order. Stop if any step fails.
 5. **Verify** in the SQL editor: `select proname from pg_proc where proname in ('delete_session','delete_jumua_date');` returns 2 rows; `select confdeltype from pg_constraint where conname='attendance_session_id_fkey';` returns `r` (restrict).
 The migration must be applied **before or together with** the frontend deploy, because the admin UI calls the new delete functions.
 
-## 2. Supabase Auth (dashboard)
-- Authentication → URL Configuration: Site URL = the production URL; add it to Redirect URLs (and `http://localhost:5173` for development only if wanted).
-- Authentication → Providers → Email: **disable "Allow new users to sign up"**. Attendees never log in; admins are created by you.
-- Create an admin: Authentication → Users → Add user; then in the SQL editor `insert into public.admin_users (user_id) values ('<that user id>');`.
-- CORS: the Data API accepts browser calls from any origin by design; protection is RLS, grants and the admin checks inside every RPC, so no CORS change is needed.
+## 2. Supabase Auth (dashboard, manual)
+**Why links used to land on the attendance page:** the app never requested magic links or resets itself; they were sent from the dashboard (Users → Send magic link / recovery), which carries no `redirect_to`, so Supabase fell back to the Site URL (`/`). The app also had no route for returning links, and the catch-all sent unknown paths to `/`, dropping the URL fragment (including `error=otp_expired`). Now the login page requests links with explicit redirects and the app has `/auth/callback` and `/admin/reset-password`; a link that still lands on `/` is forwarded to the right handler.
+
+Set these in Authentication → URL Configuration:
+- **Site URL:** `https://uomsa-jumua-attendance.vercel.app`
+- **Redirect URLs** (one per line):
+  - `https://uomsa-jumua-attendance.vercel.app/**`
+  - `http://localhost:5173/**` (development only; remove if not needed)
+  Do **not** add Vercel preview URLs unless you really use them.
+
+Authentication → Email Templates: check **Magic Link** and **Reset Password** (and Confirm signup / Invite). Their button/link must use `{{ .ConfirmationURL }}` (which already includes the `redirect_to` the app sends). Remove any hard-coded `{{ .SiteURL }}` links. If you ever replace the link with a custom one, use `{{ .RedirectTo }}` rather than `{{ .SiteURL }}`.
+
+Authentication → Providers → Email: **disable "Allow new users to sign up"**. (The app also calls `signInWithOtp` with `shouldCreateUser: false`.)
+
+Create an admin: Authentication → Users → Add user (auto-confirm), then in the SQL editor `insert into public.admin_users (user_id) select id from auth.users where email = '<their email>';`.
+
+### Email sending limits (the `429 email rate limit exceeded`)
+This is separate from the redirect problem. Supabase's built-in email service is meant for testing: it allows only a handful of emails per hour for the whole project and each dashboard "send" counts. It is **not** suitable for production. Free fix: Authentication → Emails → SMTP Settings → enable custom SMTP with a free provider (for example Resend, free tier about 3,000 emails/month, or Brevo, about 300/day). That needs a verified sender domain or address on the provider side. Until then, use password sign-in, and wait about an hour after the last `429` before requesting another link. The login page enforces a 60-second pause between email requests. I could not read the production email settings from here, so the current provider and limit are unverified; check them in the dashboard.
 
 ## 3. Vercel
 1. Vercel → Add New Project → import the GitHub repo. Framework preset: Vite. Build: `npm run build`. Output: `dist`.

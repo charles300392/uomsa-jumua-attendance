@@ -13,7 +13,9 @@ const { registerAttendance, RegistrationError } = vi.hoisted(() => {
 })
 vi.mock('../lib/attendance', () => ({ registerAttendance, RegistrationError }))
 
-import Attendance from './Attendance'
+import { MemoryRouter } from 'react-router-dom'
+import AttendanceRaw from './Attendance'
+const Attendance = () => <MemoryRouter><AttendanceRaw /></MemoryRouter>
 
 describe('attendance registration page', () => {
   beforeEach(() => registerAttendance.mockReset())
