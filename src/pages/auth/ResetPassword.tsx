@@ -3,14 +3,20 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import AuthShell from '../../components/AuthShell'
 import { markInitialUrlHandled, peekInitialUrl } from '../../lib/initialAuthLink'
-import { friendlyAuthError, readAuthParams } from '../../lib/auth'
-
-const MIN_LENGTH = 8
+import PasswordField from '../../components/PasswordField'
+import {
+  MIN_PASSWORD_LENGTH as MIN_LENGTH,
+  NOT_AUTHORIZED_MESSAGE,
+  ensureAdminAccess,
+  friendlyAuthError,
+  readAuthParams,
+} from '../../lib/auth'
 
 /** Page opened from the password-recovery email. */
 function ResetPassword() {
   const navigate = useNavigate()
   const location = useLocation()
+  const invited = new URLSearchParams(location.search).get('invite') === '1'
   const [status, setStatus] = useState<'checking' | 'ready' | 'invalid'>('checking')
   const [linkError, setLinkError] = useState('')
   const [password, setPassword] = useState('')
@@ -77,6 +83,17 @@ function ResetPassword() {
       const { error: updateError } = await supabase.auth.updateUser({ password })
       if (updateError) throw updateError
 
+      if (invited) {
+        // Accepting an invitation: grant the invited role, then go straight in.
+        if ((await ensureAdminAccess()).admin) {
+          navigate('/admin/dashboard', { replace: true })
+          return
+        }
+        await supabase.auth.signOut()
+        navigate('/admin/login', { replace: true, state: { error: NOT_AUTHORIZED_MESSAGE } })
+        return
+      }
+
       await supabase.auth.signOut()
       navigate('/admin/login', {
         replace: true,
@@ -102,7 +119,7 @@ function ResetPassword() {
   if (status === 'invalid') {
     return (
       <AuthShell title="Link problem">
-        <div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="rounded-lg border border-red-100 bg-red-50 p-4 text-sm text-red-700">
           {linkError}
         </div>
         <Link to="/admin/login" className="btn-primary mt-6 w-full">
@@ -113,46 +130,22 @@ function ResetPassword() {
   }
 
   return (
-    <AuthShell title="Choose a new password" subtitle={`At least ${MIN_LENGTH} characters.`}>
+    <AuthShell
+      title={invited ? 'Set your password' : 'Choose a new password'}
+      subtitle={invited ? `Welcome. Choose a password (at least ${MIN_LENGTH} characters) to finish creating your administrator access.` : `At least ${MIN_LENGTH} characters.`}
+    >
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div>
-          <label htmlFor="new-password" className="mb-2 block text-sm font-medium text-slate-700">
-            New password
-          </label>
-          <input
-            id="new-password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={MIN_LENGTH}
-            autoComplete="new-password"
-            className="input"
-          />
-        </div>
-        <div>
-          <label htmlFor="confirm-password" className="mb-2 block text-sm font-medium text-slate-700">
-            Confirm new password
-          </label>
-          <input
-            id="confirm-password"
-            type="password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            required
-            autoComplete="new-password"
-            className="input"
-          />
-        </div>
+        <PasswordField id="new-password" label="New password" value={password} onChange={setPassword} autoComplete="new-password" minLength={MIN_LENGTH} />
+        <PasswordField id="confirm-password" label="Confirm new password" value={confirm} onChange={setConfirm} autoComplete="new-password" />
 
         {error && (
-          <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          <div role="alert" className="rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700">
             {error}
           </div>
         )}
 
         <button type="submit" disabled={saving} className="btn-primary w-full py-4">
-          {saving ? 'Saving...' : 'Update password'}
+          {saving ? 'Saving...' : invited ? 'Set password and continue' : 'Update password'}
         </button>
       </form>
     </AuthShell>

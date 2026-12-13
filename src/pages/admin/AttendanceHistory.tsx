@@ -1,7 +1,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import AdminLayout from '../../components/admin/AdminLayout'
 
 interface SessionRecord {
   id: string
@@ -31,13 +32,11 @@ const formatTime = (value: string) =>
   }).format(new Date(value))
 
 function AttendanceHistory() {
-  const navigate = useNavigate()
-
   const [sessions, setSessions] = useState<SessionRecord[]>([])
-  const [adminEmail, setAdminEmail] = useState('')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [sessionFilter, setSessionFilter] = useState('all')
+  const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -47,15 +46,6 @@ function AttendanceHistory() {
       setError('')
 
       try {
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser()
-
-        if (userError) throw userError
-
-        setAdminEmail(user?.email ?? 'Administrator')
-
         const { data: sessionData, error: sessionError } =
           await supabase
             .from('sessions')
@@ -115,13 +105,22 @@ function AttendanceHistory() {
         sessionFilter === 'all' ||
         session.session_number.toString() === sessionFilter
 
+      const query = search.trim().toLowerCase()
+      const matchesSearch =
+        !query ||
+        [formatJumuaDate(session.session_date), `session ${session.session_number}`, session.status, session.session_date]
+          .join(' ')
+          .toLowerCase()
+          .includes(query)
+
       return (
         matchesStartDate &&
         matchesEndDate &&
-        matchesSession
+        matchesSession &&
+        matchesSearch
       )
     })
-  }, [sessions, startDate, endDate, sessionFilter])
+  }, [sessions, startDate, endDate, sessionFilter, search])
 
   const totalAttendance = filteredSessions.reduce(
     (total, session) => total + session.attendance_count,
@@ -173,346 +172,148 @@ function AttendanceHistory() {
     URL.revokeObjectURL(url)
   }
 
-  const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut()
-
-    if (error) {
-      setError('Unable to sign out.')
-      return
-    }
-
-    navigate('/admin/login', { replace: true })
-  }
-
   const highestAttendance = Math.max(
     ...filteredSessions.map((session) => session.attendance_count),
     1
   )
 
+  const hasFilters = Boolean(startDate || endDate || search || sessionFilter !== 'all')
+  const clearFilters = () => {
+    setStartDate('')
+    setEndDate('')
+    setSearch('')
+    setSessionFilter('all')
+  }
+
   return (
-    <div className="min-h-screen bg-cream flex">
-
-      {/* Sidebar */}
-      <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col">
-
-        <div className="p-6 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-xl bg-brand-50 flex items-center justify-center text-brand-700 text-xl">
-              ☪
-            </div>
-
-            <div>
-              <h1 className="font-bold text-slate-900">UOMSA</h1>
-              <p className="text-xs text-slate-500">Admin Portal</p>
-            </div>
-          </div>
+    <AdminLayout
+      eyebrow="Records"
+      title="Attendance history"
+      description="Every Jumu'a session on record. Historical attendance is protected and cannot be edited or deleted from the application."
+      actions={
+        <button onClick={exportCSV} disabled={filteredSessions.length === 0} className="btn-secondary">
+          Export CSV
+        </button>
+      }
+    >
+      {error && (
+        <div role="alert" className="mb-8 rounded-lg border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+          {error}
         </div>
+      )}
 
-        <nav className="flex-1 p-4 space-y-2">
-          <Link
-            to="/admin/dashboard"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
-          >
-            ▦ Dashboard
-          </Link>
-
-          <Link
-            to="/admin/sessions"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
-          >
-            ◷ Sessions
-          </Link>
-
-          <Link
-            to="/admin/attendance-history"
-            className="flex items-center gap-3 rounded-xl bg-brand-50 px-4 py-3 text-brand-800 font-semibold"
-          >
-            ▤ Attendance History
-          </Link>
-        </nav>
-
-        <div className="p-4 border-t border-slate-100">
-          <button
-            onClick={handleLogout}
-            className="w-full text-left px-4 py-3 rounded-xl text-red-600 hover:bg-red-50"
-          >
-            ↪ Sign out
-          </button>
+      {/* Filters */}
+      <form
+        onSubmit={(event) => event.preventDefault()}
+        aria-label="Filter attendance"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto] lg:items-end"
+      >
+        <div>
+          <label htmlFor="history-search" className="meta mb-1.5 block font-medium">Search</label>
+          <input
+            id="history-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Date, session or status"
+            className="input py-2.5"
+          />
         </div>
-      </aside>
+        <div>
+          <label htmlFor="history-from" className="meta mb-1.5 block font-medium">From</label>
+          <input id="history-from" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="input py-2.5" />
+        </div>
+        <div>
+          <label htmlFor="history-to" className="meta mb-1.5 block font-medium">To</label>
+          <input id="history-to" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="input py-2.5" />
+        </div>
+        <div>
+          <label htmlFor="history-session" className="meta mb-1.5 block font-medium">Session</label>
+          <select id="history-session" value={sessionFilter} onChange={(e) => setSessionFilter(e.target.value)} className="input py-2.5">
+            <option value="all">All sessions</option>
+            <option value="1">Session 1</option>
+            <option value="2">Session 2</option>
+            <option value="3">Session 3</option>
+          </select>
+        </div>
+        <button type="button" onClick={clearFilters} disabled={!hasFilters} className="btn-secondary py-2.5">
+          Clear
+        </button>
+      </form>
 
-      {/* Main */}
-      <main className="flex-1 min-w-0">
-
-        <header className="bg-white border-b border-slate-200 px-5 md:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
+      {/* Records */}
+      <section aria-labelledby="records-heading" className="rule mt-10 pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
-              Attendance History
-            </h2>
-
-            <p className="text-sm text-slate-500 mt-1">
-              Historical Jumu'a attendance records
+            <h2 id="records-heading" className="section-title">Attendance Records</h2>
+            <p className="meta mt-1">
+              {loading ? 'Loading...' : `${filteredSessions.length} of ${sessions.length} sessions shown`}
             </p>
           </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:block text-right">
-              <p className="text-sm font-semibold text-slate-800">
-                {adminEmail}
-              </p>
-
-              <p className="text-xs text-brand-700">
-                Authorized administrator
-              </p>
-            </div>
-
-            <div className="h-10 w-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-800 font-bold">
-              {adminEmail.charAt(0).toUpperCase() || 'A'}
-            </div>
-
-            <button
-              onClick={handleLogout}
-              className="md:hidden text-sm text-red-600"
-            >
-              Sign out
-            </button>
-          </div>
-        </header>
-
-        <div className="p-5 md:p-8 max-w-7xl mx-auto">
-
-          <div className="mb-8">
-            <h3 className="text-2xl font-bold text-slate-900">
-              Attendance Overview
-            </h3>
-
-            <p className="text-slate-500 mt-2">
-              Review and export historical attendance data.
-            </p>
-          </div>
-
-          {error && (
-            <div className="mb-6 rounded-xl bg-red-50 border border-red-100 p-4 text-sm text-red-700">
-              {error}
-            </div>
-          )}
-
-          {/* Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
-
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-              <p className="text-sm text-slate-500">
-                Total Attendance
-              </p>
-
-              <h3 className="text-4xl font-bold text-slate-900 mt-3">
-                {loading ? '—' : totalAttendance}
-              </h3>
-
-              <p className="text-xs text-slate-400 mt-3">
-                Based on current filters
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-              <p className="text-sm text-slate-500">
-                Sessions Found
-              </p>
-
-              <h3 className="text-4xl font-bold text-slate-900 mt-3">
-                {loading ? '—' : filteredSessions.length}
-              </h3>
-
-              <p className="text-xs text-slate-400 mt-3">
-                Based on current filters
-              </p>
-            </div>
-
-          </div>
-
-          {/* Filters */}
-          <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-8">
-
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-              <h3 className="text-lg font-bold text-slate-900">
-                Filters
-              </h3>
-
-              <button
-                onClick={() => {
-                  setStartDate('')
-                  setEndDate('')
-                  setSessionFilter('all')
-                }}
-                className="text-sm font-semibold text-brand-700 hover:text-brand-800"
-              >
-                Clear filters
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  From
-                </label>
-
-                <input
-                  type="date"
-                  value={startDate}
-                  max={endDate || undefined}
-                  onChange={(event) => setStartDate(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  To
-                </label>
-
-                <input
-                  type="date"
-                  value={endDate}
-                  min={startDate || undefined}
-                  onChange={(event) => setEndDate(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Session
-                </label>
-
-                <select
-                  value={sessionFilter}
-                  onChange={(event) => setSessionFilter(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                >
-                  <option value="all">All sessions</option>
-                  <option value="1">Session 1</option>
-                  <option value="2">Session 2</option>
-                  <option value="3">Session 3</option>
-                </select>
-              </div>
-
-            </div>
-          </section>
-
-          {/* History Table */}
-          <section className="bg-white border border-slate-200 rounded-2xl shadow-sm">
-
-            <div className="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  Attendance Records
-                </h3>
-
-                <p className="text-sm text-slate-500 mt-1">
-                  {filteredSessions.length} session(s) found
-                </p>
-              </div>
-
-              <button
-                onClick={exportCSV}
-                disabled={loading || filteredSessions.length === 0}
-                className="rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
-              >
-                ↓ Export CSV
-              </button>
-            </div>
-
-            <div className="overflow-x-auto">
-
-              {loading ? (
-                <p className="text-center text-slate-500 py-12">
-                  Loading attendance history...
-                </p>
-              ) : filteredSessions.length === 0 ? (
-                <div className="text-center py-12">
-                  <h4 className="font-semibold text-slate-800">
-                    No attendance records found
-                  </h4>
-
-                  <p className="text-sm text-slate-500 mt-2">
-                    Try changing your filters or configure some sessions.
-                  </p>
-                </div>
-              ) : (
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-cream text-slate-500">
-                    <tr>
-                      <th className="px-6 py-4 font-semibold">Date</th>
-                      <th className="px-6 py-4 font-semibold">Session</th>
-                      <th className="px-6 py-4 font-semibold">Time</th>
-                      <th className="px-6 py-4 font-semibold">Attendance</th>
-                      <th className="px-6 py-4 font-semibold">Status</th>
-                    </tr>
-                  </thead>
-
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredSessions.map((session) => {
-                      const percentage =
-                        (session.attendance_count / highestAttendance) * 100
-
-                      return (
-                        <tr key={session.id} className="hover:bg-cream">
-                          <td className="px-6 py-4 font-medium text-slate-800 whitespace-nowrap">
-                            {formatJumuaDate(session.session_date)}
-                          </td>
-
-                          <td className="px-6 py-4 text-slate-700 whitespace-nowrap">
-                            Session {session.session_number}
-                          </td>
-
-                          <td className="px-6 py-4 text-slate-600 whitespace-nowrap">
-                            {formatTime(session.start_time)} – {formatTime(session.end_time)}
-                          </td>
-
-                          <td className="px-6 py-4 min-w-40">
-                            <div className="flex items-center gap-3">
-                              <span className="font-semibold text-slate-800">
-                                {session.attendance_count}
-                              </span>
-
-                              <div className="h-2 flex-1 rounded-full bg-slate-100 overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-brand-600"
-                                  style={{ width: `${percentage}%` }}
-                                />
-                              </div>
-                            </div>
-                          </td>
-
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`rounded-full px-3 py-1 text-xs font-medium ${
-                              session.status === 'closed'
-                                ? 'bg-slate-100 text-slate-600'
-                                : 'bg-brand-50 text-brand-700'
-                            }`}>
-                              {session.status === 'closed'
-                                ? 'Closed'
-                                : 'Scheduled'}
-                            </span>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              )}
-
-            </div>
-          </section>
-
-          <footer className="mt-8 text-center text-xs text-slate-400">
-            UOMSA Jumu'a Attendance Management System
-          </footer>
-
+          <p className="text-right">
+            <span className="stat-number text-4xl">{totalAttendance}</span>
+            <span className="meta ml-2">total attendance</span>
+          </p>
         </div>
-      </main>
-    </div>
+
+        {loading ? (
+          <p className="meta mt-10">Loading attendance history...</p>
+        ) : filteredSessions.length === 0 ? (
+          <div className="mt-10">
+            <p className="lede">
+              {sessions.length === 0
+                ? "No Jumu'a sessions have been recorded yet."
+                : 'No sessions match these filters.'}
+            </p>
+            {sessions.length === 0 ? (
+              <Link to="/admin/sessions" className="btn-primary mt-5">Configure sessions</Link>
+            ) : (
+              <button onClick={clearFilters} className="btn-secondary mt-5">Clear filters</button>
+            )}
+          </div>
+        ) : (
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-[34rem] border-collapse text-[0.95rem]">
+              <thead>
+                <tr className="border-b border-brand-200">
+                  <th scope="col" className="table-head py-3 pr-4">Jumu'a</th>
+                  <th scope="col" className="table-head py-3 pr-4">Session</th>
+                  <th scope="col" className="table-head hidden py-3 pr-4 sm:table-cell">Time</th>
+                  <th scope="col" className="table-head hidden py-3 pr-4 sm:table-cell">Status</th>
+                  <th scope="col" className="table-head py-3 text-right">Attendance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredSessions.map((session) => (
+                  <tr key={session.id} className="border-b border-brand-100 align-middle">
+                    <td className="py-4 pr-4 text-slate-900">{formatJumuaDate(session.session_date)}</td>
+                    <td className="py-4 pr-4 font-medium text-brand-900">Session {session.session_number}</td>
+                    <td className="meta hidden py-4 pr-4 sm:table-cell">
+                      {formatTime(session.start_time)} – {formatTime(session.end_time)}
+                    </td>
+                    <td className="hidden py-4 pr-4 sm:table-cell">
+                      <span className={session.registration_open ? 'badge-live' : session.status === 'closed' ? 'badge-muted' : 'badge-warn'}>
+                        {session.registration_open ? 'Open' : session.status === 'closed' ? 'Closed' : 'Scheduled'}
+                      </span>
+                    </td>
+                    <td className="py-4 text-right">
+                      <span className="stat-number text-xl">{session.attendance_count}</span>
+                      <div
+                        className="ml-auto mt-1.5 h-1 w-24 overflow-hidden rounded-full bg-brand-50"
+                        role="img"
+                        aria-label={`${Math.round((session.attendance_count / highestAttendance) * 100)}% of the busiest session shown`}
+                      >
+                        <div className="h-full rounded-full bg-brand-400" style={{ width: `${(session.attendance_count / highestAttendance) * 100}%` }} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </AdminLayout>
   )
 }
 

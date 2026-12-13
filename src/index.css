@@ -19,7 +19,7 @@
   --color-cream: #faf6f1;
   --color-ink: #2a1418;
 
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-card: 1rem;
@@ -39,8 +39,10 @@ body {
   background-color: var(--color-cream);
 }
 
-h1, h2, .font-display {
+h1, h2, h3, .font-display {
   font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* Subtle eight-point-star lattice, used on page backgrounds and headers. */
@@ -76,5 +78,62 @@ h1, h2, .font-display {
   }
   .link {
     @apply text-brand-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600;
+  }
+}
+
+/* ---- Typographic scale (editorial): eyebrow > page title > section title > lede > meta ---- */
+@layer components {
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand-700;
+  }
+  .page-title {
+    @apply font-display text-3xl font-semibold leading-tight text-brand-900 md:text-4xl;
+  }
+  .section-title {
+    @apply font-display text-xl font-semibold leading-snug text-brand-900;
+  }
+  .lede {
+    @apply max-w-prose text-base leading-relaxed text-slate-600;
+  }
+  .meta {
+    @apply text-sm text-slate-500;
+  }
+  .stat-number {
+    @apply font-display font-semibold tabular-nums leading-none text-brand-900;
+  }
+
+  /* Structure: hairline rules and light panels instead of heavy rounded cards */
+  .rule {
+    @apply border-t border-brand-100;
+  }
+  .panel {
+    @apply rounded-lg border border-brand-100 bg-white;
+  }
+
+  /* Status indicators */
+  .badge-live {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-brand-50 text-brand-800;
+  }
+  .badge-muted {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600;
+  }
+  .badge-ok {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-800;
+  }
+  .badge-warn {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-50 text-amber-800;
+  }
+  .badge-danger {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-50 text-red-700;
+  }
+
+  .table-head {
+    @apply text-left text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+  .btn-danger {
+    @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-sm;
   }
 }

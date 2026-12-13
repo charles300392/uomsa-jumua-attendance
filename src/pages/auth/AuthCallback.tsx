@@ -6,7 +6,7 @@ import { markInitialUrlHandled, peekInitialUrl } from '../../lib/initialAuthLink
 import {
   NOT_AUTHORIZED_MESSAGE,
   friendlyAuthError,
-  isCurrentUserAdmin,
+  ensureAdminAccess,
   readAuthParams,
 } from '../../lib/auth'
 
@@ -57,7 +57,13 @@ function AuthCallback() {
           return
         }
 
-        if (!(await isCurrentUserAdmin())) {
+        if (params.type === 'invite') {
+          navigate('/admin/reset-password?invite=1', { replace: true })
+          return
+        }
+
+        // Also accepts a pending invitation addressed to this verified email.
+        if (!(await ensureAdminAccess()).admin) {
           await supabase.auth.signOut()
           navigate('/admin/login', { replace: true, state: { error: NOT_AUTHORIZED_MESSAGE } })
           return
@@ -75,7 +81,7 @@ function AuthCallback() {
   if (error) {
     return (
       <AuthShell title="Link problem">
-        <div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="rounded-lg border border-red-100 bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
         <Link to="/admin/login" className="btn-primary mt-6 w-full">

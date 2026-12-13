@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import AdminLayout from '../../components/admin/AdminLayout'
 
 interface SessionForm {
   session_number: number
@@ -629,41 +629,18 @@ function Sessions() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-6 py-5">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">UOMSA</h1>
-            <p className="text-sm text-slate-500">Session Management</p>
-          </div>
-
-          <Link
-            to="/admin/dashboard"
-            className="text-sm font-medium text-brand-700 hover:text-brand-900"
-          >
-            ← Dashboard
-          </Link>
-        </div>
-      </header>
-
-      <main className="max-w-6xl mx-auto px-5 py-8">
-
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-slate-900">
-            Manage Jumu'a Sessions
-          </h2>
-          <p className="text-slate-500 mt-2">
-            Plan, review and edit Friday prayer sessions.
-          </p>
-        </div>
+    <AdminLayout
+      eyebrow="Schedule"
+      title="Jumu'a sessions"
+      description="Plan the three Friday sessions, open or close registration, and review upcoming prayers. Sessions that already have attendance are locked."
+    >
+      <div>
 
         {/* Feedback */}
         {error && (
           <div
             role="alert"
-            className="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-700"
+            className="mb-5 rounded-lg border border-red-100 bg-red-50 p-4 text-sm text-red-700"
           >
             {error}
           </div>
@@ -672,14 +649,14 @@ function Sessions() {
         {message && (
           <div
             role="status"
-            className="mb-5 rounded-xl bg-brand-50 p-4 text-sm text-brand-800"
+            className="mb-5 rounded-lg border border-brand-100 bg-brand-50 p-4 text-sm text-brand-800"
           >
             {message}
           </div>
         )}
 
         {/* Horizontal tabs */}
-        <div className="mb-8 border-b border-slate-200">
+        <div className="mb-8 border-b border-brand-100">
           <div className="flex gap-8 overflow-x-auto">
 
             <button
@@ -738,7 +715,7 @@ function Sessions() {
               </div>
 
               {Object.keys(groupedSessions).length === 0 ? (
-                <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center">
+                <div className="bg-white border border-brand-100 rounded-lg p-8 text-center">
                   <p className="font-semibold text-slate-800">
                     No upcoming sessions
                   </p>
@@ -751,9 +728,9 @@ function Sessions() {
                   {Object.entries(groupedSessions).map(([date, dateSessions]) => (
                     <div
                       key={date}
-                      className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"
+                      className="bg-white border border-brand-100 rounded-lg overflow-hidden"
                     >
-                      <div className="px-6 py-4 bg-cream border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
+                      <div className="px-6 py-4 bg-cream border-b border-brand-100 flex flex-wrap justify-between items-center gap-3">
                         <div>
                           <h4 className="font-bold text-slate-900">
                             {formatDate(date)}
@@ -878,7 +855,7 @@ function Sessions() {
 
             {/* Individual editor */}
             {editingSession && (
-              <section className="mb-10 bg-white border-2 border-brand-200 rounded-2xl p-6 shadow-sm">
+              <section className="mb-10 bg-white border-2 border-brand-200 rounded-lg p-6">
 
                 <div className="flex justify-between items-center mb-6">
                   <div>
@@ -914,7 +891,7 @@ function Sessions() {
                           session_date: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl border border-slate-300 px-4 py-3"
+                      className="w-full rounded-lg border border-slate-300 px-4 py-3"
                     />
                   </div>
 
@@ -931,7 +908,7 @@ function Sessions() {
                           start_time: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl border border-slate-300 px-4 py-3"
+                      className="w-full rounded-lg border border-slate-300 px-4 py-3"
                     />
                   </div>
 
@@ -948,7 +925,7 @@ function Sessions() {
                           end_time: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl border border-slate-300 px-4 py-3"
+                      className="w-full rounded-lg border border-slate-300 px-4 py-3"
                     />
                   </div>
 
@@ -957,7 +934,7 @@ function Sessions() {
                 <div className="flex flex-wrap justify-end gap-3 mt-6">
                   <button
                     onClick={() => setEditingSession(null)}
-                    className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700"
+                    className="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700"
                   >
                     Cancel
                   </button>
@@ -965,7 +942,7 @@ function Sessions() {
                   <button
                     onClick={saveEditedSession}
                     disabled={saving}
-                    className="rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
+                    className="rounded-lg bg-brand-700 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
                   >
                     {saving ? 'Saving...' : 'Save changes'}
                   </button>
@@ -977,7 +954,7 @@ function Sessions() {
 
         {/* CREATE NEW SESSIONS */}
         {activeTab === 'create' && (
-          <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <section className="bg-white rounded-lg border border-brand-100 p-6">
 
             <div className="mb-6">
               <h3 className="text-xl font-bold text-slate-900">
@@ -998,7 +975,7 @@ function Sessions() {
                 min={getLocalDate()}
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full sm:w-auto rounded-xl border border-slate-300 px-4 py-3"
+                className="w-full sm:w-auto rounded-lg border border-slate-300 px-4 py-3"
               />
             </div>
 
@@ -1007,7 +984,7 @@ function Sessions() {
               {sessions.map((session, index) => (
                 <div
                   key={session.session_number}
-                  className="rounded-xl border border-slate-200 p-5"
+                  className="rounded-lg border border-brand-100 p-5"
                 >
                   <div className="flex justify-between items-center mb-5">
                     <h4 className="font-bold text-slate-900">
@@ -1035,7 +1012,7 @@ function Sessions() {
                         onChange={(e) =>
                           updateTime(index, 'start_time', e.target.value)
                         }
-                        className="w-full rounded-xl border border-slate-300 px-4 py-3"
+                        className="w-full rounded-lg border border-slate-300 px-4 py-3"
                       />
                     </div>
 
@@ -1049,7 +1026,7 @@ function Sessions() {
                         onChange={(e) =>
                           updateTime(index, 'end_time', e.target.value)
                         }
-                        className="w-full rounded-xl border border-slate-300 px-4 py-3"
+                        className="w-full rounded-lg border border-slate-300 px-4 py-3"
                       />
                     </div>
 
@@ -1063,7 +1040,7 @@ function Sessions() {
               <button
                 onClick={saveSchedule}
                 disabled={loading || saving}
-                className="w-full sm:w-auto rounded-xl bg-brand-700 px-7 py-4 font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
+                className="w-full sm:w-auto rounded-lg bg-brand-700 px-7 py-4 font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
               >
                 {loading
                   ? 'Loading...'
@@ -1076,8 +1053,8 @@ function Sessions() {
           </section>
         )}
 
-      </main>
-    </div>
+      </div>
+    </AdminLayout>
   )
 }
 

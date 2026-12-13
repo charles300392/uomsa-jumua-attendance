@@ -15,6 +15,8 @@ const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'))
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
 const Sessions = lazy(() => import('./pages/admin/Sessions'))
 const AttendanceHistory = lazy(() => import('./pages/admin/AttendanceHistory'))
+const Administrators = lazy(() => import('./pages/admin/Administrators'))
+const Account = lazy(() => import('./pages/admin/Account'))
 const QrCode = lazy(() => import('./pages/admin/QrCode'))
 const AuthCallback = lazy(() => import('./pages/auth/AuthCallback'))
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'))
@@ -42,6 +44,8 @@ function App() {
             <Route path="/admin/sessions" element={<Sessions />} />
             <Route path="/admin/attendance-history" element={<AttendanceHistory />} />
             <Route path="/admin/qr" element={<QrCode />} />
+            <Route path="/admin/administrators" element={<Administrators />} />
+            <Route path="/admin/account" element={<Account />} />
           </Route>
 
           <Route path="*" element={<AuthLinkGate><Navigate to="/" replace /></AuthLinkGate>} />

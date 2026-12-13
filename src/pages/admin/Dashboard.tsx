@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import AdminLayout from '../../components/admin/AdminLayout'
 
 interface Session {
   id: string
@@ -38,11 +39,8 @@ const getOttawaDate = () =>
   }).format(new Date())
 
 function Dashboard() {
-  const navigate = useNavigate()
-
   const [sessions, setSessions] = useState<Session[]>([])
   const [currentSession, setCurrentSession] = useState<Session | null>(null)
-  const [adminEmail, setAdminEmail] = useState('')
   const [latestDate, setLatestDate] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -61,18 +59,6 @@ function Dashboard() {
       }
 
       try {
-        // Get administrator information
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser()
-
-        if (userError) throw userError
-
-        if (isMounted) {
-          setAdminEmail(user?.email ?? 'Administrator')
-        }
-
         // Get current Ottawa date and time
         const now = Date.now()
         const localDate = getOttawaDate()
@@ -211,337 +197,145 @@ function Dashboard() {
     }
   }, [])
 
-  const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut()
+  const statusLabel = (session: Session) =>
+    currentSession?.id === session.id
+      ? 'Registration open'
+      : session.status === 'closed'
+        ? 'Closed'
+        : 'Scheduled'
 
-    if (error) {
-      setError('Unable to sign out.')
-      return
-    }
-
-    navigate('/admin/login', { replace: true })
-  }
+  const totalAttendance = sessions.reduce((sum, session) => sum + session.attendance_count, 0)
 
   return (
-    <div className="min-h-screen bg-cream flex">
-
-      {/* Sidebar */}
-      <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col">
-
-        <div className="p-6 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-xl bg-brand-50 flex items-center justify-center text-brand-700 text-xl">
-              ☪
-            </div>
-
-            <div>
-              <h1 className="font-bold text-slate-900">UOMSA</h1>
-              <p className="text-xs text-slate-500">Admin Portal</p>
-            </div>
-          </div>
+    <AdminLayout
+      eyebrow="Overview"
+      title="Jumu'a attendance"
+      description="Live attendance for the current prayer and a summary of the latest configured Jumu'a."
+      actions={
+        <Link to="/admin/sessions" className="btn-primary">
+          Manage sessions
+        </Link>
+      }
+    >
+      {error && (
+        <div role="alert" className="mb-8 rounded-lg border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+          {error}
         </div>
+      )}
 
-        <nav className="flex-1 p-4 space-y-2">
-          <Link
-            to="/admin/dashboard"
-            className="flex items-center gap-3 rounded-xl bg-brand-50 px-4 py-3 text-brand-800 font-semibold"
-          >
-            ▦ Dashboard
-          </Link>
-
-          <Link
-            to="/admin/sessions"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
-          >
-            ◷ Sessions
-          </Link>
-
-          <Link
-            to="/admin/attendance-history"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
-          >
-            ▤ Attendance History
-          </Link>
-
-          <Link
-            to="/admin/qr"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 hover:bg-cream"
-          >
-            ▣ QR Code
-          </Link>
-        </nav>
-
-        <div className="p-4 border-t border-slate-100">
-          <button
-            onClick={handleLogout}
-            className="w-full text-left px-4 py-3 rounded-xl text-red-600 hover:bg-red-50"
-          >
-            ↪ Sign out
-          </button>
-        </div>
-
-      </aside>
-
-      {/* Main */}
-      <main className="flex-1 min-w-0">
-
-        {/* Header */}
-        <header className="bg-white border-b border-slate-200 px-5 md:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">
-              Dashboard
-            </h2>
-
-            <p className="text-sm text-slate-500 mt-1">
-              Jumu'a attendance overview
-            </p>
-          </div>
-
+      {/* Current session */}
+      <section aria-labelledby="current-heading" className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-14">
+        <div>
           <div className="flex items-center gap-3">
-            <div className="hidden sm:block text-right">
-              <p className="text-sm font-semibold text-slate-800">
-                {adminEmail}
-              </p>
-
-              <p className="text-xs text-brand-700">
-                Authorized administrator
-              </p>
-            </div>
-
-            <div className="h-10 w-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-800 font-bold">
-              {adminEmail.charAt(0).toUpperCase() || 'A'}
-            </div>
-
-            <button
-              onClick={handleLogout}
-              className="md:hidden text-sm text-red-600"
-            >
-              Sign out
-            </button>
-          </div>
-        </header>
-
-        {/* Dashboard Content */}
-        <div className="p-5 md:p-8 max-w-7xl mx-auto">
-
-          <div className="mb-8">
-            <h3 className="text-2xl font-bold text-slate-900">
-              Assalamu Alaykum !
-            </h3>
-
-            <p className="text-slate-500 mt-2">
-              Here's an overview of the current Jumu'a session.
-            </p>
-          </div>
-
-          {/* Error */}
-          {error && (
-            <div className="mb-6 rounded-xl bg-red-50 border border-red-100 p-4 text-sm text-red-700">
-              {error}
-            </div>
-          )}
-
-          {/* Current Jumu'a Session */}
-          <section className="mb-8 rounded-2xl border border-brand-200 bg-white p-6 shadow-sm">
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-lg font-bold text-slate-900">
-                Current Jumu'a Session
-              </h3>
-
-              {currentSession && (
-                <span className="flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                  <span className="h-2 w-2 rounded-full bg-brand-600" />
-                  LIVE
-                </span>
-              )}
-            </div>
-
-            {loading ? (
-              <p className="mt-6 text-slate-400">
-                Loading session...
-              </p>
-            ) : currentSession ? (
-              <>
-                <div className="mt-5">
-                  <h4 className="text-5xl font-bold text-slate-900">
-                    {currentSession.attendance_count}
-                  </h4>
-
-                  <p className="mt-1 text-slate-500">
-                    Participants registered
-                  </p>
-                </div>
-
-                <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100">
-
-                  <div className="flex justify-between gap-4 py-3">
-                    <span className="font-medium text-slate-600">
-                      Session
-                    </span>
-
-                    <span className="font-semibold text-slate-900">
-                      Session {currentSession.session_number}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between gap-4 py-3">
-                    <span className="font-medium text-slate-600">
-                      Date
-                    </span>
-
-                    <span className="text-right text-slate-900">
-                      {formatJumuaDate(currentSession.session_date)}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between gap-4 py-3">
-                    <span className="font-medium text-slate-600">
-                      Time
-                    </span>
-
-                    <span className="text-right text-slate-900">
-                      {formatTime(currentSession.start_time)} – {formatTime(currentSession.end_time)}
-                    </span>
-                  </div>
-
-                </div>
-              </>
-            ) : (
-              <div className="py-8 text-center">
-                <h4 className="text-xl font-semibold text-slate-700">
-                  No active session
-                </h4>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  No Jumu'a registration is currently active.
-                </p>
-              </div>
+            <h2 id="current-heading" className="section-title">Current session</h2>
+            {currentSession && (
+              <span className="badge-live">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
+                Live
+              </span>
             )}
+          </div>
 
-          </section>
-
-          {/* Session Overview */}
-          <section className="bg-white border border-slate-200 rounded-2xl shadow-sm">
-
-            <div className="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  Session Overview
-                </h3>
-
-                <p className="text-sm text-slate-500 mt-1">
-                  {latestDate
-                    ? formatJumuaDate(latestDate)
-                    : "No Jumu'a sessions configured yet."}
-                </p>
-
-                {latestDate && (
-                  <p className="text-xs text-brand-700 mt-1">
-                    Latest configured Jumu'a
-                  </p>
-                )}
-              </div>
-
-              <Link
-                to="/admin/sessions"
-                className="text-sm font-semibold text-brand-700 hover:text-brand-800"
-              >
-                Manage Sessions →
-              </Link>
+          {loading ? (
+            <p className="meta mt-6">Loading session...</p>
+          ) : currentSession ? (
+            <div className="mt-6">
+              <p className="stat-number text-7xl">{currentSession.attendance_count}</p>
+              <p className="meta mt-2">registered so far</p>
             </div>
-
-            <div className="p-6">
-              {loading ? (
-                <p className="text-center text-slate-500 py-8">
-                  Loading attendance data...
-                </p>
-              ) : sessions.length === 0 ? (
-                <div className="text-center py-10">
-                  <h4 className="font-semibold text-slate-800">
-                    No sessions found
-                  </h4>
-
-                  <p className="text-sm text-slate-500 mt-2">
-                    Create your first Jumu'a sessions.
-                  </p>
-
-                  <Link
-                    to="/admin/sessions"
-                    className="inline-block mt-5 rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white"
-                  >
-                    Configure sessions
-                  </Link>
-                </div>
-              ) : (
-                <div className="space-y-7">
-                  {sessions.map((session) => {
-                    const percentage =
-                      (session.attendance_count / highestAttendance) * 100
-
-                    const isCurrent =
-                      currentSession?.id === session.id
-
-                    return (
-                      <div key={session.id}>
-                        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                          <div>
-                            <h4 className="font-semibold text-slate-900">
-                              Jumu'a Session {session.session_number}
-                            </h4>
-
-                            <p className="text-sm text-slate-500 mt-1">
-                              {formatTime(session.start_time)} – {formatTime(session.end_time)}
-                            </p>
-                          </div>
-
-                          <div className="text-right">
-                            <p className="text-xl font-bold text-slate-900">
-                              {session.attendance_count}
-                            </p>
-
-                            <span
-                              className={`text-xs font-medium ${
-                                isCurrent
-                                  ? 'text-brand-700'
-                                  : 'text-slate-500'
-                              }`}
-                            >
-                              {isCurrent
-                                ? 'In progress'
-                                : session.status === 'closed'
-                                  ? 'Closed'
-                                  : 'Scheduled'}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="h-3 rounded-full bg-slate-100 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full transition-all ${
-                              isCurrent
-                                ? 'bg-brand-600'
-                                : 'bg-slate-300'
-                            }`}
-                            style={{ width: `${percentage}%` }}
-                          />
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* Footer */}
-          <footer className="mt-8 text-center text-xs text-slate-400">
-            UOMSA Jumu'a Attendance Management System
-          </footer>
-
+          ) : (
+            <p className="lede mt-4">
+              No Jumu'a registration is open right now. Open registration from the Sessions page when a prayer begins.
+            </p>
+          )}
         </div>
-      </main>
-    </div>
+
+        {currentSession && (
+          <dl className="self-end divide-y divide-brand-100 border-y border-brand-100 text-[0.95rem]">
+            <div className="flex justify-between gap-4 py-3">
+              <dt className="text-slate-500">Session</dt>
+              <dd className="font-medium text-slate-900">Session {currentSession.session_number}</dd>
+            </div>
+            <div className="flex justify-between gap-4 py-3">
+              <dt className="text-slate-500">Date</dt>
+              <dd className="text-right text-slate-900">{formatJumuaDate(currentSession.session_date)}</dd>
+            </div>
+            <div className="flex justify-between gap-4 py-3">
+              <dt className="text-slate-500">Time</dt>
+              <dd className="text-right text-slate-900">
+                {formatTime(currentSession.start_time)} – {formatTime(currentSession.end_time)}
+              </dd>
+            </div>
+          </dl>
+        )}
+      </section>
+
+      {/* Latest Jumu'a */}
+      <section aria-labelledby="overview-heading" className="rule mt-12 pt-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="overview-heading" className="section-title">Latest Jumu'a</h2>
+            <p className="meta mt-1">
+              {latestDate ? formatJumuaDate(latestDate) : "No Jumu'a sessions configured yet."}
+            </p>
+          </div>
+          {sessions.length > 0 && (
+            <p className="text-right">
+              <span className="stat-number text-3xl">{totalAttendance}</span>
+              <span className="meta ml-2">total across sessions</span>
+            </p>
+          )}
+        </div>
+
+        {loading ? (
+          <p className="meta mt-8">Loading attendance data...</p>
+        ) : sessions.length === 0 ? (
+          <div className="mt-8">
+            <p className="lede">Create the three Friday sessions to start counting attendance.</p>
+            <Link to="/admin/sessions" className="btn-primary mt-5">
+              Configure sessions
+            </Link>
+          </div>
+        ) : (
+          <ul className="mt-6 divide-y divide-brand-100 border-y border-brand-100">
+            {sessions.map((session) => {
+              const percentage = (session.attendance_count / highestAttendance) * 100
+              const isCurrent = currentSession?.id === session.id
+
+              return (
+                <li key={session.id} className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 py-5 md:grid-cols-[12rem_1fr_6rem_9rem]">
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-brand-900">Session {session.session_number}</h3>
+                    <p className="meta">
+                      {formatTime(session.start_time)} – {formatTime(session.end_time)}
+                    </p>
+                  </div>
+
+                  <div
+                    className="order-last col-span-2 h-1.5 overflow-hidden rounded-full bg-brand-50 md:order-none md:col-span-1"
+                    role="img"
+                    aria-label={`${session.attendance_count} attendees, ${Math.round(percentage)}% of the busiest session`}
+                  >
+                    <div
+                      className={`h-full rounded-full transition-all ${isCurrent ? 'bg-brand-600' : 'bg-brand-300'}`}
+                      style={{ width: `${percentage}%` }}
+                    />
+                  </div>
+
+                  <p className="stat-number text-right text-2xl">{session.attendance_count}</p>
+
+                  <p className="hidden text-right md:block">
+                    <span className={isCurrent ? 'badge-live' : session.status === 'closed' ? 'badge-muted' : 'badge-warn'}>
+                      {statusLabel(session)}
+                    </span>
+                  </p>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+    </AdminLayout>
   )
 }
 

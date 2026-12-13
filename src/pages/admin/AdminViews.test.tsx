@@ -1,5 +1,5 @@
+import { AsAdmin } from '../../test/adminWrapper'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { from, rpc, getUser, signOut } = vi.hoisted(() => ({
@@ -71,7 +71,7 @@ describe('admin session and history views', () => {
   })
 
   it('filters attendance history by session and updates totals', async () => {
-    render(<MemoryRouter><AttendanceHistory /></MemoryRouter>)
+    render(<AsAdmin><AttendanceHistory /></AsAdmin>)
     expect(await screen.findByText('Attendance Records')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByText('11')).toBeInTheDocument())
 
@@ -83,7 +83,7 @@ describe('admin session and history views', () => {
   })
 
   it('blocks overlapping session schedules before calling the schedule RPC', async () => {
-    render(<MemoryRouter><Sessions /></MemoryRouter>)
+    render(<AsAdmin><Sessions /></AsAdmin>)
     fireEvent.click(screen.getByRole('button', { name: 'Create New Sessions' }))
     await screen.findByRole('button', { name: 'Save Schedule' })
 

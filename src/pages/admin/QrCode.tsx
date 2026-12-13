@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
+import AdminLayout from '../../components/admin/AdminLayout'
 import { isTemporaryUrl } from '../../lib/url'
 
 const defaultUrl =
@@ -35,65 +35,53 @@ function QrCodePage() {
   const temporary = isTemporaryUrl(url)
 
   return (
-    <main className="min-h-screen bg-cream px-4 py-8">
-      <div className="mx-auto max-w-xl">
-        <Link to="/admin/dashboard" className="text-sm text-brand-700 print:hidden">
-          ← Back to dashboard
-        </Link>
-
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm print:border-0 print:shadow-none">
-          <h1 className="text-2xl font-bold text-slate-900 print:text-center">
-            Jumu'a Attendance
-          </h1>
-          <p className="mt-1 text-slate-500 print:text-center">
-            Scan to confirm your attendance
-          </p>
-
+    <AdminLayout
+      eyebrow="Entrances"
+      title="QR code"
+      description="Print one code for each of the three entrances. They all open the same attendance page; entrances are not tracked separately."
+    >
+      <div className="grid gap-10 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:gap-16">
+        <div>
           {svg && (
             <div
               role="img"
               aria-label="QR code for the attendance page"
-              className="mx-auto mt-6 w-full max-w-sm"
+              className="mx-auto w-full max-w-sm bg-white p-2"
               dangerouslySetInnerHTML={{ __html: svg }}
             />
           )}
-          {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-
+          {error && <p className="text-sm text-red-600">{error}</p>}
           <p className="mt-4 break-all text-center text-sm text-slate-700">
             Can't scan? Open: <strong>{url}</strong>
           </p>
+        </div>
 
-          <div className="mt-6 print:hidden">
-            <label htmlFor="qr-url" className="text-sm font-medium text-slate-700">
-              Public attendance address
-            </label>
-            <input
-              id="qr-url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value.trim())}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-            {temporary && (
-              <p role="alert" className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-                This looks like a local or temporary address. Do not print the
-                final QR code until you enter the permanent production URL.
-              </p>
-            )}
-            <button
-              onClick={() => window.print()}
-              disabled={!svg}
-              className="mt-4 w-full rounded-xl bg-brand-700 px-6 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
-            >
-              Print
-            </button>
-            <p className="mt-3 text-xs text-slate-500">
-              The same code is used at all three entrances; the system does not
-              track which entrance was used.
+        <div className="print:hidden">
+          <label htmlFor="qr-url" className="meta mb-1.5 block font-medium">
+            Public attendance address
+          </label>
+          <input
+            id="qr-url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value.trim())}
+            className="input"
+          />
+          {temporary && (
+            <p role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              This looks like a local or temporary address. Do not print the final QR code until you enter the
+              permanent production URL.
             </p>
-          </div>
+          )}
+          <button onClick={() => window.print()} disabled={!svg} className="btn-primary mt-5">
+            Print
+          </button>
+          <p className="meta mt-4">
+            Before printing, scan the code with an iPhone and an Android camera from the screen and confirm that
+            it opens the attendance page.
+          </p>
         </div>
       </div>
-    </main>
+    </AdminLayout>
   )
 }
 

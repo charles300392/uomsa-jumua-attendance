@@ -1,5 +1,5 @@
+import { AsAdmin } from '../../test/adminWrapper'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { from, rpc } = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }))
@@ -36,7 +36,7 @@ describe('session deletion uses guarded RPCs', () => {
   })
 
   it('deletes a whole date through delete_jumua_date (no raw table delete)', async () => {
-    render(<MemoryRouter><Sessions /></MemoryRouter>)
+    render(<AsAdmin><Sessions /></AsAdmin>)
     fireEvent.click(await screen.findByRole('button', { name: /Delete entire Jumu/ }))
 
     await waitFor(() =>
@@ -50,7 +50,7 @@ describe('session deletion uses guarded RPCs', () => {
       data: null,
       error: { message: "This Jumu'a has attendance records and cannot be deleted." },
     })
-    render(<MemoryRouter><Sessions /></MemoryRouter>)
+    render(<AsAdmin><Sessions /></AsAdmin>)
     fireEvent.click(await screen.findByRole('button', { name: /Delete entire Jumu/ }))
 
     expect(await screen.findByText(/has attendance records and cannot be deleted/)).toBeInTheDocument()
@@ -58,7 +58,7 @@ describe('session deletion uses guarded RPCs', () => {
 
   it('does nothing when the confirmation is declined', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(false)
-    render(<MemoryRouter><Sessions /></MemoryRouter>)
+    render(<AsAdmin><Sessions /></AsAdmin>)
     fireEvent.click(await screen.findByRole('button', { name: /Delete entire Jumu/ }))
     expect(rpc).not.toHaveBeenCalled()
   })

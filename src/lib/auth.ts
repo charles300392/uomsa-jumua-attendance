@@ -46,3 +46,40 @@ export async function isCurrentUserAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc('is_admin')
   return !error && data === true
 }
+
+export type AdminRole = 'super_admin' | 'admin'
+
+export const ROLE_LABEL: Record<AdminRole, string> = {
+  super_admin: 'Super Admin',
+  admin: 'Admin',
+}
+
+/**
+ * Is the signed-in user an administrator? If not, accept a pending invitation addressed to their own
+ * verified email (the database decides; it is a no-op without a valid invitation, and before the
+ * invitation migration exists it simply fails and is ignored).
+ */
+export async function ensureAdminAccess(): Promise<{ admin: boolean; claimedRole: string | null }> {
+  if (await isCurrentUserAdmin()) return { admin: true, claimedRole: null }
+
+  const { data, error } = await supabase.rpc('claim_admin_invitation')
+  if (error || typeof data !== 'string') return { admin: false, claimedRole: null }
+
+  return { admin: await isCurrentUserAdmin(), claimedRole: data }
+}
+
+/** Role of the signed-in administrator; falls back to a plain Admin if roles are not available yet. */
+export async function fetchAdminRole(): Promise<{ role: AdminRole; rolesAvailable: boolean }> {
+  const { data, error } = await supabase.rpc('get_my_admin_role')
+  if (!error && (data === 'super_admin' || data === 'admin')) {
+    return { role: data, rolesAvailable: true }
+  }
+  return { role: 'admin', rolesAvailable: false }
+}
+
+export const MIN_PASSWORD_LENGTH = 8
+
+export function passwordProblem(password: string): string {
+  if (password.length < MIN_PASSWORD_LENGTH) return `Your password must be at least ${MIN_PASSWORD_LENGTH} characters.`
+  return ''
+}

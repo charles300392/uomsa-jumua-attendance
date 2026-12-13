@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import PasswordField from '../../components/PasswordField'
 import AuthShell from '../../components/AuthShell'
 import {
   MAGIC_LINK_REDIRECT,
@@ -8,7 +9,7 @@ import {
   RECOVERY_REDIRECT,
   authRedirectUrl,
   friendlyAuthError,
-  isCurrentUserAdmin,
+  ensureAdminAccess,
 } from '../../lib/auth'
 
 type Mode = 'password' | 'magic' | 'forgot'
@@ -43,7 +44,7 @@ function AdminLogin() {
     const { error: loginError } = await supabase.auth.signInWithPassword({ email, password })
     if (loginError) throw loginError
 
-    if (!(await isCurrentUserAdmin())) {
+    if (!(await ensureAdminAccess()).admin) {
       await supabase.auth.signOut()
       throw new Error(NOT_AUTHORIZED_MESSAGE)
     }
@@ -126,21 +127,7 @@ function AdminLogin() {
         </div>
 
         {mode === 'password' && (
-          <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-700">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              className="input"
-            />
-          </div>
+          <PasswordField id="password" label="Password" value={password} onChange={setPassword} autoComplete="current-password" placeholder="Enter your password" />
         )}
 
         {error && (

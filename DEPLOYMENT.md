@@ -71,3 +71,18 @@ This is separate from the redirect problem. Supabase's built-in email service is
 - [ ] Register from a phone; second tap shows "Already registered"; close registration; a new scan shows "no active registration"
 - [ ] `npm run qr` with the real URL; scan with iPhone and Android; print 3 copies
 - [ ] Delete the test attendance rows (SQL editor, owner role) before the first real Jumu'a
+
+## Administrator management (roles and invitations)
+
+Requires migration `supabase/migrations/20261213000000_admin_management.sql` and the Edge Function
+`supabase/functions/admin-invitations`. Until both are applied the portal still works; the
+Administrators page shows "not available yet".
+
+1. **Review and approve** the migration SQL. Rollback: `supabase/rollbacks/20261213000000_admin_management_down.sql`.
+2. Apply it (after a fresh backup): `supabase db push --db-url "<session pooler url>"`.
+3. Deploy the function: `supabase functions deploy admin-invitations --project-ref aphapexeacsoshivpbxr`.
+   The service-role key is provided to the function by Supabase automatically; never put it in the frontend or repo.
+   Optional secret: `ALLOWED_REDIRECT_ORIGINS` (comma separated; defaults to the production Vercel URL + localhost).
+4. In Supabase Auth > URL Configuration, make sure `https://uomsa-jumua-attendance.vercel.app/**` is an allowed redirect.
+5. Invitation emails use Supabase's "Invite user" template. The built-in mailer is heavily rate limited; configure custom SMTP for real use.
+6. The existing administrator becomes `super_admin` automatically; nobody else is touched.
