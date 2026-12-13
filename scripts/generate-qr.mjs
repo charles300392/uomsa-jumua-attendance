@@ -12,7 +12,7 @@ function problem(value) {
   try { u = new URL(value) } catch { return 'not a valid URL' }
   if (u.protocol !== 'https:') return 'must use https://'
   if (u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname.endsWith('.local')) return 'local address'
-  if (/-[a-z0-9]+-[a-z0-9-]+\.vercel\.app$/.test(u.hostname)) return 'temporary Vercel preview address'
+  if (/-[a-z0-9]{9}-[a-z0-9-]+\.vercel\.app$/.test(u.hostname)) return 'temporary Vercel preview address'
   return null
 }
 

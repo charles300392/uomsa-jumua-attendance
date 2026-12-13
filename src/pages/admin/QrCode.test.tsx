@@ -8,12 +8,13 @@ describe('isTemporaryUrl', () => {
   it('flags localhost, preview and invalid URLs', () => {
     expect(isTemporaryUrl('http://localhost:5173/')).toBe(true)
     expect(isTemporaryUrl('http://127.0.0.1/')).toBe(true)
-    expect(isTemporaryUrl('https://uomsa-abc123-team.vercel.app/')).toBe(true)
+    expect(isTemporaryUrl('https://uomsa-jumua-attendance-6aei2c6yc-vertex-23d4.vercel.app/')).toBe(true)
     expect(isTemporaryUrl('not a url')).toBe(true)
   })
 
   it('accepts a permanent domain', () => {
     expect(isTemporaryUrl('https://attendance.example.org/')).toBe(false)
+    expect(isTemporaryUrl('https://uomsa-jumua-attendance.vercel.app/')).toBe(false)
   })
 })
 

@@ -1,6 +1,6 @@
 # Deployment
 
-Project ref: `aphapexeacsoshivpbxr`. Production database migration applied 2026-12-12 (see section 0). Frontend is not deployed yet.
+Project ref: `aphapexeacsoshivpbxr`. Production database migration applied 2026-12-12 (see section 0). Frontend deployed to Vercel (project `uomsa-jumua-attendance`, production alias https://uomsa-jumua-attendance.vercel.app) on 2026-12-12 via the CLI; Vercel is not yet connected to GitHub for automatic deploys (connect a GitHub login under Vercel account settings, then Project → Settings → Git).
 
 ## 0. Status
 - `20261110020536_remote_schema.sql`: pulled from production and recorded as applied there (could not be re-verified: the CLI's remote connection currently times out with `Failed to create login role`).

@@ -6,7 +6,7 @@ export function isTemporaryUrl(value: string) {
       hostname === 'localhost' ||
       hostname === '127.0.0.1' ||
       hostname.endsWith('.local') ||
-      /-[a-z0-9]+-[a-z0-9-]+\.vercel\.app$/.test(hostname)
+      /-[a-z0-9]{9}-[a-z0-9-]+\.vercel\.app$/.test(hostname)
     )
   } catch {
     return true
