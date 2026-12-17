@@ -2,6 +2,9 @@
 
 Anonymous attendance counting for the three Friday Jumu'a sessions. React + TypeScript + Vite + Tailwind, backed by Supabase (PostgreSQL), hosted on Vercel.
 
+## Live demo
+🌐 **[https://uomsa-jumua-attendance.vercel.app](https://uomsa-jumua-attendance.vercel.app)**
+
 ## How it works
 - **Attendees** scan the QR code (same code at all three entrances) and tap *Confirm my attendance*. The browser stores a random UUID in `localStorage`; the `register_attendance` RPC records one row per (session, token) using server time.
 - **Admins** sign in at `/admin/login` to manage sessions (`/admin/sessions`), see live counts (`/admin/dashboard`), history/CSV export (`/admin/attendance-history`) and print the QR code (`/admin/qr`).
